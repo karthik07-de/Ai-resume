@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+!**/.env.example
+.env.local
+.env.*.local
+*.local
+.DS_Store
+.venv
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+backend/.env
+backend/resumeai.sqlite3
