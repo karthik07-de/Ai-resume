@@ -2,18 +2,14 @@ services:
   - type: web
     name: ai-resume-karthik07-de
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    disk:
-      name: resumeai-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: DATABASE_PATH
-        value: /var/data/resumeai.sqlite3
+        value: /tmp/resumeai.sqlite3
       - key: SERVE_FRONTEND
         value: "true"
       - key: GEMINI_MODEL

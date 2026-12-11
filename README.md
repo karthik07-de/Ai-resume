@@ -74,9 +74,10 @@ Docker web service. In Render, create a new Blueprint from this GitHub repositor
 and select the `main` branch. Add your Gemini API key privately when Render prompts
 for `GEMINI_API_KEY`; do not commit it to the repository.
 
-The service uses a 1 GB persistent disk for SQLite data and a paid 512 MB web
-service. Check Render's current pricing before confirming deployment. The frontend
-and API share one public URL.
+The Blueprint uses Render's free web-service plan and stores SQLite data in
+temporary storage. Accounts and resumes can be lost when the service restarts or
+redeploys. The free service can also spin down when idle. The frontend and API
+share one public URL.
 
 ## Notes
 
