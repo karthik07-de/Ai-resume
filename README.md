@@ -67,6 +67,17 @@ Run backend API tests with:
 python -m unittest discover -s backend\tests
 ```
 
+## Deploy on Render
+
+The root `render.yaml` deploys the Vite frontend and FastAPI API together as one
+Docker web service. In Render, create a new Blueprint from this GitHub repository
+and select the `main` branch. Add your Gemini API key privately when Render prompts
+for `GEMINI_API_KEY`; do not commit it to the repository.
+
+The service uses a 1 GB persistent disk for SQLite data and a paid 512 MB web
+service. Check Render's current pricing before confirming deployment. The frontend
+and API share one public URL.
+
 ## Notes
 
 - Resume scores are **indicative assessments** for learning purposes — not

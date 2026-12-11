@@ -95,6 +95,20 @@ class ResumeApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
+    def test_frontend_serves_spa_routes_when_enabled(self) -> None:
+        frontend_directory = Path(self.temporary_directory.name) / "dist"
+        frontend_directory.mkdir()
+        (frontend_directory / "index.html").write_text("<main>ResumeAI</main>", encoding="utf-8")
+
+        with (
+            patch.object(main, "FRONTEND_DIST_DIR", frontend_directory),
+            patch.dict(os.environ, {"SERVE_FRONTEND": "true"}),
+        ):
+            response = self.client.get("/job-matcher")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("ResumeAI", response.text)
+
     def test_cors_allows_vite_fallback_port(self) -> None:
         response = self.client.options(
             "/api/auth/register",
