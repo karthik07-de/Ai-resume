@@ -398,10 +398,12 @@ def generate_with_gemini(prompt: str, image: tuple[str, bytes] | None = None) ->
         with urllib.request.urlopen(request, timeout=60) as response:
             result = json.loads(response.read())
     except urllib.error.HTTPError as error:
-        error.read()
+        error_body = error.read().decode('utf-8', errors='ignore')
+        error_code = error.code
+        print(f"❌ Gemini API Error {error_code}: {error_body[:500]}")  # Log for debugging
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Gemini could not complete the request. Check the server key, model, and quota.",
+            detail=f"Gemini API error ({error_code}). Check server logs for details.",
         ) from error
     except (urllib.error.URLError, TimeoutError) as error:
         raise HTTPException(
