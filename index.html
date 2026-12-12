@@ -9,9 +9,70 @@
       content="AI-powered resume analysis, job description matching and interview preparation for students and early-career engineers."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      /* Custom loading screen */
+      #app-loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-family: system-ui, -apple-system, sans-serif;
+        z-index: 9999;
+        transition: opacity 0.3s ease-out;
+      }
+      #app-loading.loaded {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loader {
+        width: 50px;
+        height: 50px;
+        border: 4px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      .loading-text {
+        margin-top: 24px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+      .loading-subtext {
+        margin-top: 8px;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+    </style>
   </head>
   <body>
+    <div id="app-loading">
+      <div class="loader"></div>
+      <div class="loading-text">ResumeAI</div>
+      <div class="loading-subtext">Starting your AI career assistant...</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Hide loading screen once React mounts
+      const loader = document.getElementById('app-loading');
+      const checkLoaded = setInterval(() => {
+        if (document.getElementById('root').children.length > 0) {
+          loader.classList.add('loaded');
+          setTimeout(() => loader.remove(), 300);
+          clearInterval(checkLoaded);
+        }
+      }, 100);
+    </script>
   </body>
 </html>
