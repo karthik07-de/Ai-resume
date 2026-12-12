@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth'
+import { ThemeProvider } from './hooks/useTheme'
 import { DashboardLayout } from './components/layout/DashboardLayout'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
@@ -40,32 +41,34 @@ function AuthOnlyRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Public routes */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
 
-          {/* Protected app routes */}
-          <Route element={<AuthOnlyRoutes />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/analyzer" element={<ResumeAnalyzerPage />} />
-            <Route path="/resume-builder" element={<ResumeBuilderPage />} />
-            <Route path="/results/:id" element={<AnalysisResultsPage />} />
-            <Route path="/job-matcher" element={<JobMatcherPage />} />
-            <Route path="/interview-prep" element={<InterviewPrepPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-          </Route>
+            {/* Protected app routes */}
+            <Route element={<AuthOnlyRoutes />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/analyzer" element={<ResumeAnalyzerPage />} />
+              <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+              <Route path="/results/:id" element={<AnalysisResultsPage />} />
+              <Route path="/job-matcher" element={<JobMatcherPage />} />
+              <Route path="/interview-prep" element={<InterviewPrepPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
 
-          {/* Redirects + 404 */}
-          <Route path="/home" element={<Navigate to="/" replace />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            {/* Redirects + 404 */}
+            <Route path="/home" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   )
 }
 
