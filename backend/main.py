@@ -368,7 +368,7 @@ def generate_with_gemini(prompt: str, image: tuple[str, bytes] | None = None) ->
             detail="Gemini is not configured. Set GEMINI_API_KEY in backend/.env.",
         )
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-exp")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     parts: list[dict[str, object]] = [{"text": prompt}]
     if image is not None:
