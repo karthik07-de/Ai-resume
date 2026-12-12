@@ -23,14 +23,12 @@ from docx.opc.exceptions import PackageNotFoundError
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 
 BACKEND_DIR = Path(__file__).resolve().parent
-FRONTEND_DIST_DIR = BACKEND_DIR.parent / "dist"
 load_dotenv(BACKEND_DIR / ".env")
 
 MAX_RESUME_SIZE = 10 * 1024 * 1024
@@ -448,24 +446,6 @@ def extract_resume_text(filename: str, content: bytes) -> str:
 
     text = text.strip()
     if len(text) < 40:
-        # Try OCR for scanned PDFs using Gemini Vision
-        if suffix == ".pdf":
-            try:
-                # Convert first page to image using PyPDF and extract with OCR
-                from pypdf import PdfReader as PDFImageReader
-                import io
-                
-                # For scanned PDFs, try to extract as image and use OCR
-                # Note: This is a fallback - users should ideally upload as image
-                raise HTTPException(
-                    status_code=422,
-                    detail="This appears to be a scanned PDF. Please convert it to JPG or PNG format for OCR analysis.",
-                )
-            except Exception:
-                raise HTTPException(
-                    status_code=422,
-                    detail="This appears to be a scanned PDF. Please convert it to JPG or PNG format for OCR analysis.",
-                )
         raise HTTPException(
             status_code=422,
             detail="No readable resume text was found. Scanned PDFs need OCR before analysis.",
@@ -846,24 +826,3 @@ Sample answers should be concise examples, not claims about the candidate. Make 
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Gemini returned interview questions in an unexpected format. Please retry.",
         ) from error
-
-
-@app.get("/{path:path}", include_in_schema=False)
-def serve_frontend(path: str) -> FileResponse:
-    if os.getenv("SERVE_FRONTEND", "").casefold() != "true":
-        raise HTTPException(status_code=404, detail="Not found.")
-    if path == "api" or path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="Not found.")
-
-    dist_dir = FRONTEND_DIST_DIR.resolve()
-    index_file = dist_dir / "index.html"
-    if not index_file.is_file():
-        raise HTTPException(status_code=503, detail="Frontend assets are unavailable.")
-
-    requested_file = (dist_dir / path).resolve() if path else index_file
-    try:
-        requested_file.relative_to(dist_dir)
-    except ValueError as error:
-        raise HTTPException(status_code=404, detail="Not found.") from error
-
-    return FileResponse(requested_file if requested_file.is_file() else index_file)

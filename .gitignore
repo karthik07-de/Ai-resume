@@ -15,8 +15,3 @@ __pycache__/
 *.db
 backend/.env
 backend/resumeai.sqlite3
-
-# Test files (temporary)
-backend/test_*.py
-backend/check_users.py
-backend/reset_password.py
