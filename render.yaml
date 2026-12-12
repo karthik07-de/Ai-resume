@@ -9,10 +9,15 @@ services:
     healthCheckPath: /health
     envVars:
       - key: DATABASE_PATH
-        value: /tmp/resumeai.sqlite3
+        value: /opt/render/project/data/resumeai.sqlite3
       - key: SERVE_FRONTEND
         value: "true"
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash
       - key: GEMINI_API_KEY
         sync: false
+    # Persistent disk for database (optional, requires paid plan)
+    # disk:
+    #   name: resumeai-data
+    #   mountPath: /opt/render/project/data
+    #   sizeGB: 1
