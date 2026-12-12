@@ -23,6 +23,8 @@ from docx.opc.exceptions import PackageNotFoundError
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
@@ -826,3 +828,28 @@ Sample answers should be concise examples, not claims about the candidate. Make 
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Gemini returned interview questions in an unexpected format. Please retry.",
         ) from error
+
+
+# Serve frontend static files in production
+SERVE_FRONTEND = os.getenv("SERVE_FRONTEND", "false").lower() == "true"
+DIST_DIR = Path(__file__).resolve().parent.parent / "dist"
+
+if SERVE_FRONTEND and DIST_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
+    
+    @app.get("/{full_path:path}")
+    def serve_frontend(full_path: str):
+        """Serve frontend for all non-API routes."""
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API endpoint not found")
+        
+        file_path = DIST_DIR / full_path
+        if file_path.is_file():
+            return FileResponse(file_path)
+        
+        # Serve index.html for SPA routing
+        index_path = DIST_DIR / "index.html"
+        if index_path.is_file():
+            return FileResponse(index_path)
+        
+        raise HTTPException(status_code=404, detail="Not Found")
