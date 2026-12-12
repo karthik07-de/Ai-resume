@@ -835,19 +835,32 @@ SERVE_FRONTEND = os.getenv("SERVE_FRONTEND", "false").lower() == "true"
 DIST_DIR = Path(__file__).resolve().parent.parent / "dist"
 
 if SERVE_FRONTEND and DIST_DIR.is_dir():
-    app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
+    # Mount static assets directory
+    if (DIST_DIR / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
+    
+    # Serve root and SPA routes (but not /api paths - those are already defined above)
+    @app.get("/")
+    def serve_root():
+        """Serve the main index.html."""
+        index_path = DIST_DIR / "index.html"
+        if index_path.is_file():
+            return FileResponse(index_path)
+        raise HTTPException(status_code=404, detail="Frontend not found")
     
     @app.get("/{full_path:path}")
-    def serve_frontend(full_path: str):
-        """Serve frontend for all non-API routes."""
-        if full_path.startswith("api/"):
-            raise HTTPException(status_code=404, detail="API endpoint not found")
+    def serve_spa_routes(full_path: str):
+        """Serve frontend files and handle SPA routing."""
+        # Don't interfere with API routes or health check
+        if full_path.startswith("api/") or full_path == "health":
+            raise HTTPException(status_code=404, detail="Not Found")
         
+        # Try to serve the actual file first (for favicon, manifest, etc.)
         file_path = DIST_DIR / full_path
         if file_path.is_file():
             return FileResponse(file_path)
         
-        # Serve index.html for SPA routing
+        # For all other routes, serve index.html (SPA routing)
         index_path = DIST_DIR / "index.html"
         if index_path.is_file():
             return FileResponse(index_path)
